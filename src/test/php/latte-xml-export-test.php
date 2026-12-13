@@ -301,11 +301,11 @@ check($overriddenFunction->getAttribute('FunctionReturnType') === 'int' && $over
 $templateFunction = setting($document, 'customFunctionSettings', 'LatteFunctionSettings', 'FunctionName', 'templateFunction');
 check($templateFunction->getAttribute('FunctionHelp') === '(string $argument)', 'Injected Template parameters must be omitted from function help.');
 check($templateFunction->getAttribute('FunctionReturnType') === 'int', 'Function return types must be exported.');
-check(setting($document, 'customFunctionSettings', 'LatteFunctionSettings', 'FunctionName', 'contextSelf')->getAttribute('FunctionReturnType') === '\\ContextualFunctionFixture', 'self return types must resolve to their fully qualified class name.');
-check(setting($document, 'customFunctionSettings', 'LatteFunctionSettings', 'FunctionName', 'contextNullableSelf')->getAttribute('FunctionReturnType') === '?\\ContextualFunctionFixture', 'Nullable self return types must resolve to their fully qualified class name.');
-check(setting($document, 'customFunctionSettings', 'LatteFunctionSettings', 'FunctionName', 'contextParent')->getAttribute('FunctionReturnType') === '\\ContextualFunctionParent', 'parent return types must resolve to their fully qualified parent class name.');
-check(setting($document, 'customFunctionSettings', 'LatteFunctionSettings', 'FunctionName', 'contextStatic')->getAttribute('FunctionReturnType') === '\\ContextualFunctionChild', 'Inherited static return types must resolve to the called subclass.');
-check(setting($document, 'customFunctionSettings', 'LatteFunctionSettings', 'FunctionName', 'contextSelfOrString')->getAttribute('FunctionReturnType') === '\\ContextualFunctionFixture|string', 'Union self return types must resolve to their fully qualified class name.');
+check(setting($document, 'customFunctionSettings', 'LatteFunctionSettings', 'FunctionName', 'contextSelf')->getAttribute('FunctionReturnType') === 'ContextualFunctionFixture', 'self return types must resolve to their fully qualified class name.');
+check(setting($document, 'customFunctionSettings', 'LatteFunctionSettings', 'FunctionName', 'contextNullableSelf')->getAttribute('FunctionReturnType') === '?ContextualFunctionFixture', 'Nullable self return types must resolve to their fully qualified class name.');
+check(setting($document, 'customFunctionSettings', 'LatteFunctionSettings', 'FunctionName', 'contextParent')->getAttribute('FunctionReturnType') === 'ContextualFunctionParent', 'parent return types must resolve to their fully qualified parent class name.');
+check(setting($document, 'customFunctionSettings', 'LatteFunctionSettings', 'FunctionName', 'contextStatic')->getAttribute('FunctionReturnType') === 'ContextualFunctionChild', 'Inherited static return types must resolve to the called subclass.');
+check(setting($document, 'customFunctionSettings', 'LatteFunctionSettings', 'FunctionName', 'contextSelfOrString')->getAttribute('FunctionReturnType') === 'ContextualFunctionFixture|string', 'Union self return types must resolve to their fully qualified class name.');
 
 $emptyEngineDocument = document(LatteXmlExporter::generate(new Engine()));
 check(nodes($emptyEngineDocument, '/project/component[@name="LattePluginSettings"]/customMacroSettings/list/LatteTagSettings')->length === 0, 'An unmodified engine must omit every built-in tag.');
@@ -330,6 +330,25 @@ if (class_exists('Nette\\Bridges\\CacheLatte\\CacheExtension') && class_exists('
     });
     $cacheOverrideDocument = document(LatteXmlExporter::generate($cacheEngine));
     check(setting($cacheOverrideDocument, 'customMacroSettings', 'LatteTagSettings', 'MacroName', 'cache')->getAttribute('MacroType') === 'UNPAIRED', 'A custom cache tag must override Nette CacheExtension and be exported.');
+}
+
+if (class_exists('Contributte\\Translation\\Latte\\TranslatorExtension')) {
+    $contributteEngine = new Engine();
+    // The extension wants a configured translator, which is only called when a template is rendered.
+    $contributteExtension = (new ReflectionClass('Contributte\\Translation\\Latte\\TranslatorExtension'))->newInstanceWithoutConstructor();
+    (new ReflectionProperty($contributteExtension, 'translator'))->setValue($contributteExtension, new class implements \Nette\Localization\Translator
+    {
+        public function translate($message, ...$parameters): string
+        {
+            return (string) $message;
+        }
+    });
+    $contributteEngine->addExtension($contributteExtension);
+    $contributteDocument = document(LatteXmlExporter::generate($contributteEngine));
+    check(countSettings($contributteDocument, 'customMacroSettings', 'LatteTagSettings', 'MacroName', '_') === 0, 'Contributte TranslatorExtension must not replace the built-in _ tag.');
+    check(countSettings($contributteDocument, 'customMacroSettings', 'LatteTagSettings', 'MacroName', 'translate') === 0, 'Contributte TranslatorExtension must not replace the built-in translate tag.');
+    check(countSettings($contributteDocument, 'customModifierSettings', 'LatteFilterSettings', 'ModifierName', 'translate') === 0, 'Contributte TranslatorExtension must not replace the built-in translate filter.');
+    check(setting($contributteDocument, 'customMacroSettings', 'LatteTagSettings', 'MacroName', 'translator')->getAttribute('MacroType') === 'PAIR', 'Contributte TranslatorExtension must export its translator tag, which the plugin does not know.');
 }
 
 $existingXml = <<<'XML'
