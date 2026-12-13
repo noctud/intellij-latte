@@ -12,10 +12,11 @@ import com.intellij.util.Processor
 import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.PhpClass
 import dev.noctud.latte.LatteFileType
-import dev.noctud.latte.presenter.NetteConventions
-import dev.noctud.latte.presenter.NetteConventions.Role
+import dev.noctud.latte.presenter.PresenterConventions
+import dev.noctud.latte.presenter.PresenterConventions.Role
 import dev.noctud.latte.psi.LatteControl
 import dev.noctud.latte.psi.LatteLink
+import dev.noctud.latte.psi.LattePhpString
 import dev.noctud.latte.psi.elements.LatteControlPartElement
 import dev.noctud.latte.psi.elements.LatteLinkPartElement
 import dev.noctud.latte.reference.references.LatteControlReference
@@ -33,7 +34,7 @@ class LattePresenterReferenceSearch : QueryExecutorBase<PsiReference, References
         if (target !is PhpClass && target !is Method) {
             return
         }
-        if (!NetteConventions.isUsedIn(target.project)) {
+        if (!PresenterConventions.isUsedIn(target.project)) {
             return
         }
 
@@ -47,31 +48,31 @@ class LattePresenterReferenceSearch : QueryExecutorBase<PsiReference, References
     }
 
     private fun processPresenter(presenter: PhpClass, scope: SearchScope, consumer: Processor<in PsiReference>) {
-        if (!NetteConventions.isPresenter(presenter)) {
+        if (!PresenterConventions.isPresenter(presenter)) {
             return
         }
 
-        val name = NetteConventions.linkName(presenter)
+        val name = PresenterConventions.linkName(presenter)
         if (name.isNotEmpty()) {
-            processLinks(name, presenter, scope, consumer) { it.link.contains(name) }
+            processLinks(name, presenter, scope, consumer) { it.contains(name) }
         }
     }
 
     /** An action or a signal, linked to by its name or, from its own template, by `this`. */
     private fun processLinkedMethod(method: Method, scope: SearchScope, consumer: Processor<in PsiReference>) {
-        val name = NetteConventions.memberName(method, Role.ACTION) ?: NetteConventions.memberName(method, Role.SIGNAL) ?: return
+        val name = PresenterConventions.memberName(method, Role.ACTION) ?: PresenterConventions.memberName(method, Role.SIGNAL) ?: return
         if (method.containingClass == null) {
             return
         }
 
         for (word in listOf(name, "this")) {
-            processLinks(word, method, scope, consumer) { it.link == "this" || it.link.contains(name) }
+            processLinks(word, method, scope, consumer) { it == "this" || it.contains(name) }
         }
     }
 
     /** A component factory or a render mode. */
     private fun processComponentMethod(method: Method, scope: SearchScope, consumer: Processor<in PsiReference>) {
-        val name = NetteConventions.memberName(method, Role.COMPONENT) ?: NetteConventions.memberName(method, Role.RENDER_MODE) ?: return
+        val name = PresenterConventions.memberName(method, Role.COMPONENT) ?: PresenterConventions.memberName(method, Role.RENDER_MODE) ?: return
 
         PsiSearchHelper.getInstance(method.project).processElementsWithWord({ element, _ ->
             val control = element.parent as? LatteControl
@@ -86,14 +87,18 @@ class LattePresenterReferenceSearch : QueryExecutorBase<PsiReference, References
         }, scope, name, UsageSearchContext.ANY, true)
     }
 
-    private fun processLinks(word: String, target: PsiElement, scope: SearchScope, consumer: Processor<in PsiReference>, accepts: (LatteLink) -> Boolean) {
+    private fun processLinks(word: String, target: PsiElement, scope: SearchScope, consumer: Processor<in PsiReference>, accepts: (String) -> Boolean) {
         PsiSearchHelper.getInstance(target.project).processElementsWithWord({ element, _ ->
-            val link = element.parent as? LatteLink
-            if (link != null && accepts(link)) {
-                for (reference in partReferences<LatteLinkPartElement>(link)) {
-                    if (reference is LatteLinkReference && reference.isRefTo(target)) {
-                        consumer.process(reference)
-                    }
+            val parent = element.parent
+            val references = when {
+                parent is LatteLink && accepts(parent.link) -> partReferences<LatteLinkPartElement>(parent)
+                // A destination written as a string, `isLinkCurrent('Product:edit')`.
+                parent is LattePhpString && accepts(parent.text) -> parent.references.asList()
+                else -> emptyList()
+            }
+            for (reference in references) {
+                if (reference is LatteLinkReference && reference.isRefTo(target)) {
+                    consumer.process(reference)
                 }
             }
             true

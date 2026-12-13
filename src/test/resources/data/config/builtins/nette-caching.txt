@@ -1,0 +1,3 @@
+tag cache type=PAIR arguments="if => expr, key, …" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument name[:part] types=KEY_VALUE validType="string" required=true repeatable=false
+  argument arguments types=PHP_EXPRESSION validType="" required=false repeatable=true

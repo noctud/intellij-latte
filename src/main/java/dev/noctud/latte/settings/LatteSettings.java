@@ -4,9 +4,11 @@ import com.intellij.openapi.components.PersistentStateComponent;
 import com.intellij.openapi.components.State;
 import com.intellij.openapi.components.Storage;
 import com.intellij.openapi.project.Project;
+import com.intellij.openapi.util.SimpleModificationTracker;
 import com.intellij.util.xmlb.XmlSerializerUtil;
 import com.intellij.util.xmlb.annotations.Tag;
 import dev.noctud.latte.config.LatteConfiguration;
+import dev.noctud.latte.config.LatteXmlDiscovery;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -21,6 +23,10 @@ import java.util.List;
 )
 public class LatteSettings implements PersistentStateComponent<LatteSettings> {
 
+    /** Counts the changes made through the settings pages, the intentions and loading the state. */
+    private final SimpleModificationTracker modificationTracker = new SimpleModificationTracker();
+
+    /** Whether the {@code latte-intellij.xml} files of the project and its packages are read. */
     public boolean enableXmlLoading = true;
 
     public boolean enableNette = true;
@@ -69,6 +75,29 @@ public class LatteSettings implements PersistentStateComponent<LatteSettings> {
     @Override
     public void loadState(@NotNull LatteSettings settings) {
         XmlSerializerUtil.copyBean(settings, this);
+        modified();
+    }
+
+    /** Call after changing the settings, so that what is derived from them is derived again. */
+    public void modified() {
+        modificationTracker.incModificationCount();
+    }
+
+    /**
+     * Call after changing the settings of the project from the settings pages or an intention:
+     * besides {@link #modified()}, the templates are parsed again when the change touched what the
+     * parser reads.
+     */
+    public static void changed(@NotNull Project project) {
+        getInstance(project).modified();
+        // The default project, behind the settings for new projects, has no templates to parse.
+        if (!project.isDefault()) {
+            LatteXmlDiscovery.getInstance(project).settingsChanged();
+        }
+    }
+
+    public long getModificationCount() {
+        return modificationTracker.getModificationCount();
     }
 }
 

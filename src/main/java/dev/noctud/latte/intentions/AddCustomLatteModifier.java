@@ -45,6 +45,7 @@ public class AddCustomLatteModifier extends BaseIntentionAction {
     @Override
     public void invoke(@NotNull Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
         LatteSettings.getInstance(project).filterSettings.add(defaultModifier);
+        LatteSettings.changed(project);
         DaemonCodeAnalyzer.getInstance(project).restart(); // force re-analyzing
     }
 }

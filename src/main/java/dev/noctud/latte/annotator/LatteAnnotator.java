@@ -14,6 +14,7 @@ import dev.noctud.latte.intentions.AddCustomAttrOnlyMacro;
 import dev.noctud.latte.intentions.AddCustomPairMacro;
 import dev.noctud.latte.intentions.AddCustomUnpairedMacro;
 import dev.noctud.latte.psi.*;
+import dev.noctud.latte.syntaxHighlighter.LatteSyntaxHighlighter;
 
 import java.util.Set;
 
@@ -31,11 +32,45 @@ public class LatteAnnotator implements Annotator {
         } else if (element instanceof LatteNetteAttr) {
             checkNetteAttr((LatteNetteAttr) element, holder);
 
+        } else if (element instanceof LatteLinkPart || element instanceof LatteControlPart) {
+            colorArgument(element, holder);
+
         } else if (element instanceof LeafPsiElement && element.getParent().getLastChild() instanceof PsiErrorElement) {
             LeafPsiElement leaf = (LeafPsiElement) element;
             if (leaf.getElementType() == LatteTypes.T_MACRO_OPEN_TAG_OPEN || leaf.getElementType() == LatteTypes.T_MACRO_CLOSE_TAG_OPEN) {
                 createErrorAnnotation(holder, "Malformed tag. Missing closing }");
             }
+        }
+    }
+
+    /**
+     * Colors the destination of a link, or the name of a component, of a tag the project's
+     * definitions add. The editor's lexer colors those of the tags it knows itself, but it cannot
+     * know the project's.
+     */
+    private void colorArgument(@NotNull PsiElement element, @NotNull AnnotationHolder holder) {
+        boolean link = element instanceof LatteLinkPart;
+        LatteConfiguration configuration = LatteConfiguration.getInstance(element.getProject());
+        Set<String> tags = link ? configuration.getLinkTags() : configuration.getComponentTags();
+        if (tags.isEmpty()) {
+            return;
+        }
+
+        String tagName = null;
+        for (PsiElement parent = element.getParent(); parent != null && !(parent instanceof LatteFile); parent = parent.getParent()) {
+            if (parent instanceof LatteMacroTag) {
+                tagName = ((LatteMacroTag) parent).getMacroName();
+                break;
+            } else if (parent instanceof LatteNetteAttr) {
+                tagName = ((LatteNetteAttr) parent).getAttrName().getText();
+                break;
+            }
+        }
+
+        if (tagName != null && tags.contains(tagName)) {
+            holder.newSilentAnnotation(HighlightSeverity.INFORMATION)
+                .textAttributes(link ? LatteSyntaxHighlighter.MACRO_LINK : LatteSyntaxHighlighter.MACRO_CONTROL)
+                .create();
         }
     }
 

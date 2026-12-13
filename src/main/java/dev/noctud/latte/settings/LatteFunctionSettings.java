@@ -1,9 +1,13 @@
 package dev.noctud.latte.settings;
 
 import com.intellij.util.xmlb.annotations.Attribute;
+import com.intellij.util.xmlb.annotations.Transient;
 import dev.noctud.latte.config.LatteConfiguration;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.Serializable;
+import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
 
 public class LatteFunctionSettings extends BaseLatteSettings implements Serializable {
@@ -12,6 +16,9 @@ public class LatteFunctionSettings extends BaseLatteSettings implements Serializ
     private String functionReturnType;
     private String functionHelp;
     private String functionDescription;
+
+    /** What the arguments are, from a {@code latte-intellij.xml}; never stored in the settings. */
+    private List<LatteArgumentSettings> argumentSettings = Collections.emptyList();
 
     public LatteFunctionSettings() {
         super();
@@ -85,9 +92,19 @@ public class LatteFunctionSettings extends BaseLatteSettings implements Serializ
         return functionDescription;
     }
 
+    @Transient
+    public @NotNull List<LatteArgumentSettings> getArgumentSettings() {
+        return argumentSettings;
+    }
+
+    @Transient
+    public void setArgumentSettings(@NotNull List<LatteArgumentSettings> argumentSettings) {
+        this.argumentSettings = argumentSettings;
+    }
+
     @Override
     public int hashCode() {
-        return Objects.hash(functionName, functionReturnType, functionHelp, functionDescription);
+        return Objects.hash(functionName, functionReturnType, functionHelp, functionDescription, argumentSettings);
     }
 
     @Override
@@ -96,6 +113,7 @@ public class LatteFunctionSettings extends BaseLatteSettings implements Serializ
             Objects.equals(((LatteFunctionSettings) obj).getFunctionName(), this.getFunctionName()) &&
             Objects.equals(((LatteFunctionSettings) obj).getFunctionReturnType(), this.getFunctionReturnType()) &&
             Objects.equals(((LatteFunctionSettings) obj).getFunctionDescription(), this.getFunctionDescription()) &&
-            Objects.equals(((LatteFunctionSettings) obj).getFunctionHelp(), this.getFunctionHelp());
+            Objects.equals(((LatteFunctionSettings) obj).getFunctionHelp(), this.getFunctionHelp()) &&
+            Objects.equals(((LatteFunctionSettings) obj).getArgumentSettings(), this.getArgumentSettings());
     }
 }

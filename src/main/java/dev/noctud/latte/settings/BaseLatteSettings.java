@@ -19,7 +19,7 @@ public class BaseLatteSettings {
         return vendor;
     }
 
-    protected BaseLatteSettings setVendor(LatteConfiguration.Vendor vendor) {
+    public BaseLatteSettings setVendor(LatteConfiguration.Vendor vendor) {
         this.vendor = vendor;
         return this;
     }

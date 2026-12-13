@@ -6,8 +6,8 @@ import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiReferenceBase
 import com.jetbrains.php.lang.psi.elements.Method
-import dev.noctud.latte.presenter.NetteConventions
-import dev.noctud.latte.presenter.NetteConventions.Role
+import dev.noctud.latte.presenter.PresenterConventions
+import dev.noctud.latte.presenter.PresenterConventions.Role
 import dev.noctud.latte.presenter.TemplatePresenters
 import dev.noctud.latte.psi.LatteFile
 
@@ -34,8 +34,8 @@ class LatteControlReference(
         val presenters = templatePresenters() ?: return null
         return when (kind) {
             Kind.COMPONENT -> presenters.resolveComponent(text)
-            Kind.SUBCOMPONENT -> presenters.componentClass(ownerPath)?.let { NetteConventions.findMember(it, Role.COMPONENT, text) ?: it }
-            Kind.RENDER_MODE -> presenters.componentClass(ownerPath)?.let { NetteConventions.findMember(it, Role.RENDER_MODE, text) ?: it }
+            Kind.SUBCOMPONENT -> presenters.componentClass(ownerPath)?.let { PresenterConventions.findMember(it, Role.COMPONENT, text) ?: it }
+            Kind.RENDER_MODE -> presenters.componentClass(ownerPath)?.let { PresenterConventions.findMember(it, Role.RENDER_MODE, text) ?: it }
         }
     }
 
@@ -63,7 +63,7 @@ class LatteControlReference(
     fun isRefTo(element: PsiElement): Boolean {
         if (element is Method) {
             val role = if (kind == Kind.RENDER_MODE) Role.RENDER_MODE else Role.COMPONENT
-            if (!NetteConventions.memberName(element, role).equals(text, ignoreCase = true)) {
+            if (!PresenterConventions.memberName(element, role).equals(text, ignoreCase = true)) {
                 return false
             }
         }

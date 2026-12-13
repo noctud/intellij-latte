@@ -72,10 +72,9 @@ public class LatteArgumentSettings implements Serializable {
     public String toReadableString() {
         List<String> readableTypes = new ArrayList<>();
         for (Type type : types) {
-            if (type.readableString == null) {
-                readableTypes.add(type.getPrefix() + name);
-            } else {
-                readableTypes.add(type.readableString);
+            String readable = type.readableString == null ? type.getPrefix() + name : type.readableString;
+            if (!readableTypes.contains(readable)) {
+                readableTypes.add(readable);
             }
         }
 
@@ -166,9 +165,14 @@ public class LatteArgumentSettings implements Serializable {
         LINK_PARAMETERS("param|name => param"),
 
         /**
-         * match with VARIABLE
+         * match with VARIABLE; the name of a form field, as in {input name}
          */
         CONTROL("$control"),
+
+        /**
+         * match with menu, menu-item, ...; the name of a component of the presenter, as in {control menu}
+         */
+        COMPONENT,
 
         /**
          * match with , var => value, …

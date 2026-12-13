@@ -7,7 +7,7 @@ import com.jetbrains.php.PhpIndex
 import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.PhpClass
 import dev.noctud.latte.ext.allSubclasses
-import dev.noctud.latte.presenter.NetteConventions.Role
+import dev.noctud.latte.presenter.PresenterConventions.Role
 import dev.noctud.latte.psi.LatteFile
 
 /**
@@ -18,8 +18,16 @@ class TemplatePresenters private constructor(private val template: LatteFile) {
 
     private val project = template.project
 
+    /** The class the template belongs to by where it is, when a rule says where templates are. */
+    private val owner by lazy { PresenterConventions.templateOwner(template) }
+
+    /** The component the template belongs to by where it is, when that is a component. */
+    fun templateComponent(): PhpClass? {
+        return owner?.phpClass?.takeUnless { PresenterConventions.isPresenter(it) }
+    }
+
     fun presenters(): List<PhpClass> {
-        return NetteConventions.presenters(project)
+        return PresenterConventions.presenters(project)
     }
 
     /**
@@ -37,10 +45,10 @@ class TemplatePresenters private constructor(private val template: LatteFile) {
 
     /** The method of an action, of the given presenter or else of the template's own. */
     fun resolveAction(presenter: PhpClass?, action: String): Method? {
-        val actions = if (action == "this") NetteConventions.templateActionNames(template) else listOf(action)
+        val actions = if (action == "this") listOfNotNull(owner?.action) + PresenterConventions.templateActionNames(template) else listOf(action)
         for (candidate in presenter?.let(::listOf) ?: matchingPresenters(null, false)) {
             for (name in actions) {
-                NetteConventions.findMember(candidate, Role.ACTION, name)?.let { return it }
+                PresenterConventions.findMember(candidate, Role.ACTION, name)?.let { return it }
             }
         }
 
@@ -51,11 +59,11 @@ class TemplatePresenters private constructor(private val template: LatteFile) {
     fun resolveSignal(presenter: PhpClass?, signal: String): Method? {
         if (signal.contains('-')) {
             val path = signal.split('-')
-            return componentClass(path.dropLast(1))?.let { NetteConventions.findMember(it, Role.SIGNAL, path.last()) }
+            return componentClass(path.dropLast(1))?.let { PresenterConventions.findMember(it, Role.SIGNAL, path.last()) }
         }
 
-        for (candidate in presenter?.let(::listOf) ?: matchingPresenters(null, false)) {
-            NetteConventions.findMember(candidate, Role.SIGNAL, signal)?.let { return it }
+        for (candidate in presenter?.let(::listOf) ?: templateClasses()) {
+            PresenterConventions.findMember(candidate, Role.SIGNAL, signal)?.let { return it }
         }
 
         return null
@@ -66,7 +74,7 @@ class TemplatePresenters private constructor(private val template: LatteFile) {
      * told searches every presenter, unless the name is too common to say anything.
      */
     fun resolveComponent(component: String): Method? {
-        var candidates = matchingPresenters(null, false)
+        var candidates = templateClasses()
         if (candidates.isEmpty()) {
             if (component.lowercase() in COMMON_COMPONENT_NAMES) {
                 return null
@@ -75,7 +83,7 @@ class TemplatePresenters private constructor(private val template: LatteFile) {
         }
 
         for (candidate in candidates) {
-            NetteConventions.findMember(candidate, Role.COMPONENT, component)?.let { return it }
+            PresenterConventions.findMember(candidate, Role.COMPONENT, component)?.let { return it }
         }
 
         return null
@@ -88,7 +96,7 @@ class TemplatePresenters private constructor(private val template: LatteFile) {
     fun componentClass(path: List<String>): PhpClass? {
         var phpClass = path.firstOrNull()?.let { resolveComponent(it) }?.returnedClass()
         for (name in path.drop(1)) {
-            phpClass = phpClass?.let { NetteConventions.findMember(it, Role.COMPONENT, name) }?.returnedClass()
+            phpClass = phpClass?.let { PresenterConventions.findMember(it, Role.COMPONENT, name) }?.returnedClass()
         }
 
         return phpClass
@@ -96,13 +104,22 @@ class TemplatePresenters private constructor(private val template: LatteFile) {
 
     /** The components of the template's presenter, with their names. */
     fun components(): List<Pair<String, Method>> {
-        val presenter = matchingPresenters(null, false).firstOrNull() ?: return emptyList()
-        return members(presenter, Role.COMPONENT)
+        val owner = templateClasses().firstOrNull() ?: return emptyList()
+        return members(owner, Role.COMPONENT)
     }
 
     /** The methods of the class in the role, with the names a template uses for them. */
     fun members(phpClass: PhpClass, role: Role): List<Pair<String, Method>> {
-        return phpClass.methods.mapNotNull { method -> NetteConventions.memberName(method, role)?.let { it to method } }
+        return phpClass.methods.mapNotNull { method -> PresenterConventions.memberName(method, role, phpClass)?.let { it to method } }
+    }
+
+    /**
+     * The classes the template may belong to, the likeliest first: the one its location says,
+     * presenter or component, or else the presenters its name suggests.
+     */
+    private fun templateClasses(): List<PhpClass> {
+        val owner = owner?.phpClass ?: return matchingPresenters(null, false)
+        return listOf(owner)
     }
 
     fun actionsForCompletion(presenter: PhpClass): List<LookupElement> {
@@ -138,7 +155,7 @@ class TemplatePresenters private constructor(private val template: LatteFile) {
         }
 
         val atLeastOneChild = parentClass != null && parentClass.allSubclasses().size > 1
-        val onlyBaseModules = fullyQualified && parent == null && presenters.any { it.isAbstract && NetteConventions.linkName(it).isNotEmpty() }
+        val onlyBaseModules = fullyQualified && parent == null && presenters.any { it.isAbstract && PresenterConventions.linkName(it).isNotEmpty() }
 
         val result = mutableListOf<LookupElement>()
         for (presenter in presenters) {
@@ -146,11 +163,11 @@ class TemplatePresenters private constructor(private val template: LatteFile) {
                 continue
             }
 
-            val name = NetteConventions.linkName(presenter)
+            val name = PresenterConventions.linkName(presenter)
             val superClass = presenter.superClass
 
             if ((onlyBaseModules || root) && presenter.isAbstract && name.isNotEmpty()) {
-                if (superClass == null || superClass !in presenters || NetteConventions.linkName(superClass).isEmpty()) {
+                if (superClass == null || superClass !in presenters || PresenterConventions.linkName(superClass).isEmpty()) {
                     result.add(
                         LookupElementBuilder.create((if (root) ":" else "") + name + ":")
                             .withPresentableText(":$name")
@@ -189,7 +206,10 @@ class TemplatePresenters private constructor(private val template: LatteFile) {
      * and of those the one nearest the template.
      */
     private fun matchingPresenters(name: String?, preferAbstract: Boolean, previousPresenters: List<String> = emptyList()): List<PhpClass> {
-        val names = if (name != null) listOf(name) else NetteConventions.templatePresenterNames(template)
+        if (name == null) {
+            owner?.phpClass?.takeIf { PresenterConventions.isPresenter(it) }?.let { return listOf(it) }
+        }
+        val names = if (name != null) listOf(name) else PresenterConventions.templatePresenterNames(template)
         val presenters = presenters()
         val templatePath = template.originalFile.containingDirectory?.virtualFile?.path
 
@@ -200,7 +220,7 @@ class TemplatePresenters private constructor(private val template: LatteFile) {
                     return listOf(presenter)
                 }
 
-                if (NetteConventions.linkName(presenter) == presenterName) {
+                if (PresenterConventions.linkName(presenter) == presenterName) {
                     candidates.putIfAbsent(presenter.fqn, presenter)
                 }
             }
@@ -250,7 +270,7 @@ class TemplatePresenters private constructor(private val template: LatteFile) {
 
         /** The presenters of the template's project, or null in a project that does not use Nette. */
         fun of(template: LatteFile): TemplatePresenters? {
-            return if (NetteConventions.isUsedIn(template.project)) TemplatePresenters(template) else null
+            return if (PresenterConventions.isUsedIn(template.project)) TemplatePresenters(template) else null
         }
     }
 }

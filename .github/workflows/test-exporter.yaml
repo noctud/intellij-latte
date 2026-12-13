@@ -6,12 +6,14 @@ on:
       - 'latte-xml-export.php'
       - 'src/test/php/latte-xml-export-test.php'
       - 'src/test/resources/data/settings/exported-latte.xml'
+      - 'src/test/resources/data/settings/exported-latte-intellij.xml'
       - '.github/workflows/test-exporter.yaml'
   pull_request:
     paths:
       - 'latte-xml-export.php'
       - 'src/test/php/latte-xml-export-test.php'
       - 'src/test/resources/data/settings/exported-latte.xml'
+      - 'src/test/resources/data/settings/exported-latte-intellij.xml'
       - '.github/workflows/test-exporter.yaml'
 
 permissions:

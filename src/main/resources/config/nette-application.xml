@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<latte version="2">
+    <tags>
+        <tag name="control" type="UNPAIRED">
+            <arguments>
+                <argument name="name[:part]" types="COMPONENT,PHP_IDENTIFIER,PHP_EXPRESSION" validType="string" required="true"/>
+                <argument name="arguments" types="PHP_EXPRESSION" repeatable="true"/>
+            </arguments>
+        </tag>
+        <tag name="href" type="ATTR_ONLY">
+            <arguments>
+                <argument name="destination" types="LINK,PHP_EXPRESSION" validType="string" required="true"/>
+                <argument name="arguments" types="PHP_EXPRESSION" repeatable="true"/>
+            </arguments>
+        </tag>
+        <tag name="ifCurrent" type="PAIR" deprecatedMessage="Tag {ifCurrent} is deprecated in Latte 2.6. Use custom function isLinkCurrent() instead.">
+            <arguments>
+                <argument name="destination" types="LINK,PHP_EXPRESSION" validType="string" required="true"/>
+                <argument name="arguments" types="PHP_EXPRESSION" repeatable="true"/>
+            </arguments>
+        </tag>
+        <tag name="link" type="UNPAIRED">
+            <arguments>
+                <argument name="destination" types="LINK,PHP_EXPRESSION" validType="string" required="true"/>
+                <argument name="arguments" types="PHP_EXPRESSION" repeatable="true"/>
+            </arguments>
+        </tag>
+        <tag name="nonce" type="ATTR_ONLY"/>
+        <tag name="plink" type="UNPAIRED">
+            <arguments>
+                <argument name="destination" types="LINK,PHP_EXPRESSION" validType="string" required="true"/>
+                <argument name="arguments" types="PHP_EXPRESSION" repeatable="true"/>
+            </arguments>
+        </tag>
+    </tags>
+    <functions>
+        <function name="isLinkCurrent" returnType="bool" arguments="(string $destination = null, $args = [])">
+            <arguments>
+                <argument name="destination" types="LINK"/>
+                <argument name="args" types="PHP_EXPRESSION"/>
+            </arguments>
+        </function>
+        <function name="isModuleCurrent" returnType="bool" arguments="(string $moduleName)"/>
+    </functions>
+    <variables>
+        <variable name="basePath" type="string"/>
+        <variable name="baseUrl" type="string"/>
+        <variable name="control" type="\Nette\Application\UI\Control"/>
+        <variable name="flashes" type="mixed[]"/>
+        <variable name="form" type="\Nette\Application\UI\Form"/>
+        <variable name="presenter" type="\Nette\Application\UI\Presenter"/>
+        <variable name="user" type="\Nette\Security\User"/>
+    </variables>
+    <presenter base="\Nette\Application\UI\Presenter">
+        <actions prefix="action,render"/>
+        <signals prefix="handle" exclude="handleInvalidLink"/>
+        <components prefix="createComponent"/>
+    </presenter>
+    <component base="\Nette\Application\UI\Component">
+        <signals prefix="handle"/>
+        <components prefix="createComponent"/>
+        <renderModes prefix="render"/>
+    </component>
+</latte>

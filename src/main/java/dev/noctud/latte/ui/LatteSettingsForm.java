@@ -86,6 +86,7 @@ public class LatteSettingsForm implements Configurable {
     public void apply() throws ConfigurationException {
         getSettings().enableNette = enableNetteCheckBox.isSelected();
         getSettings().enableNetteForms = enableNetteFormsTagsCheckBox.isSelected();
+        LatteSettings.changed(project);
 
         this.changed = false;
     }

@@ -131,6 +131,7 @@ public class LatteCustomFunctionSettingsForm implements Configurable {
     public void apply() throws ConfigurationException {
         getSettings().functionSettings = new ArrayList<>(this.tableView.getListTableModel().getItems());
         getSettings().enableCustomFunctions = enableCustomFunctionsCheckBox.isSelected();
+        LatteSettings.changed(project);
 
         this.changed = false;
     }

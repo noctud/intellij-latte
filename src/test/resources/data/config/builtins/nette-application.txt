@@ -1,0 +1,25 @@
+tag control type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument name[:part] types=COMPONENT,PHP_IDENTIFIER,PHP_EXPRESSION validType="string" required=true repeatable=false
+  argument arguments types=PHP_EXPRESSION validType="" required=false repeatable=true
+tag href type=ATTR_ONLY arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument destination types=LINK,PHP_EXPRESSION validType="string" required=true repeatable=false
+  argument arguments types=PHP_EXPRESSION validType="" required=false repeatable=true
+tag ifCurrent type=PAIR arguments="" filters=false multiLine=false deprecated=true deprecatedMessage="Tag {ifCurrent} is deprecated in Latte 2.6. Use custom function isLinkCurrent() instead."
+  argument destination types=LINK,PHP_EXPRESSION validType="string" required=true repeatable=false
+  argument arguments types=PHP_EXPRESSION validType="" required=false repeatable=true
+tag link type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument destination types=LINK,PHP_EXPRESSION validType="string" required=true repeatable=false
+  argument arguments types=PHP_EXPRESSION validType="" required=false repeatable=true
+tag nonce type=ATTR_ONLY arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+tag plink type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument destination types=LINK,PHP_EXPRESSION validType="string" required=true repeatable=false
+  argument arguments types=PHP_EXPRESSION validType="" required=false repeatable=true
+function isLinkCurrent returnType="bool" help="(string $destination = null, $args = [])" description=""
+function isModuleCurrent returnType="bool" help="(string $moduleName)" description=""
+variable basePath type="string"
+variable baseUrl type="string"
+variable control type="\Nette\Application\UI\Control"
+variable flashes type="mixed[]"
+variable form type="\Nette\Application\UI\Form"
+variable presenter type="\Nette\Application\UI\Presenter"
+variable user type="\Nette\Security\User"

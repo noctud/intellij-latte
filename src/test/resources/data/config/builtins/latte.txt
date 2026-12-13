@@ -1,0 +1,170 @@
+tag = type=UNPAIRED arguments="" filters=true multiLine=false deprecated=false deprecatedMessage=""
+  argument expression types=PHP_EXPRESSION validType="string" required=true repeatable=false
+tag _ type=AUTO_EMPTY arguments="" filters=true multiLine=false deprecated=false deprecatedMessage=""
+  argument expression types=PHP_EXPRESSION validType="string" required=true repeatable=false
+tag attr type=ATTR_ONLY arguments="attr" filters=false multiLine=false deprecated=false deprecatedMessage=""
+tag block type=AUTO_EMPTY arguments="" filters=true multiLine=true deprecated=false deprecatedMessage=""
+  argument name types=PHP_EXPRESSION,VARIABLE,PHP_IDENTIFIER validType="string" required=true repeatable=false
+tag breakIf type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument condition types=PHP_CONDITION validType="bool" required=true repeatable=false
+tag capture type=PAIR arguments="" filters=true multiLine=true deprecated=false deprecatedMessage=""
+  argument variable types=VARIABLE_DEFINITION validType="" required=true repeatable=false
+tag case type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument condition types=PHP_CONDITION validType="bool" required=true repeatable=true
+tag catch type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument condition types=PHP_CONDITION validType="bool" required=true repeatable=false
+tag class type=ATTR_ONLY arguments="class" filters=false multiLine=false deprecated=false deprecatedMessage=""
+tag contentType type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument content-type types=CONTENT_TYPE validType="string" required=true repeatable=false
+tag continueIf type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument condition types=PHP_CONDITION validType="bool" required=true repeatable=false
+tag debugbreak type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument expression types=PHP_EXPRESSION validType="" required=true repeatable=false
+tag default type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument variable types=VARIABLE_DEFINITION_EXPRESSION validType="" required=true repeatable=true
+tag define type=PAIR arguments="" filters=false multiLine=true deprecated=false deprecatedMessage=""
+  argument name types=PHP_IDENTIFIER,VARIABLE,PHP_EXPRESSION validType="" required=true repeatable=false
+  argument variable types=VARIABLE_DEFINITION_ITEM validType="" required=false repeatable=true
+tag do type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument expression types=PHP_EXPRESSION validType="" required=true repeatable=false
+tag dump type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument expression types=PHP_EXPRESSION validType="" required=true repeatable=false
+tag else type=UNPAIRED_ATTR arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+tag elseif type=UNPAIRED_ATTR arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument condition types=PHP_CONDITION validType="bool" required=true repeatable=false
+tag elseifset type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument var types=VARIABLE,BLOCK validType="string" required=true repeatable=false
+tag embed type=PAIR arguments="" filters=false multiLine=true deprecated=false deprecatedMessage=""
+  argument file types=BLOCK_USAGE,PHP_IDENTIFIER,VARIABLE,PHP_EXPRESSION validType="string" required=true repeatable=false
+  argument key-value types=KEY_VALUE validType="" required=false repeatable=true
+tag exitIf type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument condition types=PHP_CONDITION validType="bool" required=true repeatable=false
+tag extends type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument file types=PHP_IDENTIFIER,VARIABLE,PHP_EXPRESSION,NONE validType="string" required=true repeatable=false
+tag first type=PAIR arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument width types=PHP_IDENTIFIER,PHP_EXPRESSION validType="int" required=false repeatable=false
+tag for type=PAIR arguments="initialization; condition; afterthought" filters=false multiLine=true deprecated=false deprecatedMessage=""
+tag foreach type=PAIR arguments="expression as [$key =>] $value" filters=true multiLine=true deprecated=false deprecatedMessage=""
+tag if type=PAIR arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument condition types=PHP_CONDITION validType="bool" required=true repeatable=false
+tag ifchanged type=PAIR arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument expression types=PHP_EXPRESSION validType="" required=true repeatable=true
+tag ifcontent type=ATTR_ONLY arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+tag ifset type=PAIR arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument var types=VARIABLE,BLOCK,PHP_EXPRESSION validType="string" required=true repeatable=false
+tag import type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument file types=VARIABLE,PHP_IDENTIFIER,PHP_EXPRESSION validType="string" required=true repeatable=false
+tag include type=UNPAIRED arguments="" filters=true multiLine=false deprecated=false deprecatedMessage=""
+  argument file types=BLOCK,PHP_IDENTIFIER,PHP_EXPRESSION validType="string" required=true repeatable=false
+  argument arguments types=KEY_VALUE validType="" required=false repeatable=true
+tag includeblock type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument file types=VARIABLE,PHP_IDENTIFIER,PHP_EXPRESSION validType="string" required=true repeatable=false
+tag iterateWhile type=PAIR arguments="" filters=false multiLine=true deprecated=false deprecatedMessage=""
+tag l type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+tag last type=PAIR arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument width types=PHP_IDENTIFIER,PHP_EXPRESSION validType="int" required=false repeatable=false
+tag layout type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument file types=PHP_IDENTIFIER,PHP_EXPRESSION,VARIABLE,NONE validType="string" required=true repeatable=false
+tag parameters type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument variable types=VARIABLE_DEFINITION_EXPRESSION validType="" required=true repeatable=true
+tag php type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument expression types=PHP_EXPRESSION validType="" required=true repeatable=false
+tag r type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+tag rollback type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+tag sandbox type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument file types=PHP_EXPRESSION,BLOCK,PHP_IDENTIFIER,VARIABLE validType="string" required=true repeatable=false
+  argument key-value types=KEY_VALUE validType="" required=false repeatable=true
+tag sep type=PAIR arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument width types=PHP_IDENTIFIER,PHP_EXPRESSION validType="int" required=false repeatable=false
+tag skipIf type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument condition types=PHP_CONDITION validType="bool" required=true repeatable=false
+tag snippet type=PAIR arguments="" filters=false multiLine=true deprecated=false deprecatedMessage=""
+  argument name types=PHP_IDENTIFIER,VARIABLE,PHP_EXPRESSION validType="string" required=false repeatable=false
+tag snippetArea type=PAIR arguments="" filters=false multiLine=true deprecated=false deprecatedMessage=""
+  argument name types=PHP_IDENTIFIER,PHP_EXPRESSION validType="string" required=true repeatable=false
+tag spaceless type=PAIR arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+tag switch type=PAIR arguments="" filters=false multiLine=true deprecated=false deprecatedMessage=""
+  argument expression types=PHP_EXPRESSION validType="" required=false repeatable=false
+tag syntax type=PAIR arguments="off | double | single" filters=false multiLine=true deprecated=false deprecatedMessage=""
+tag tag type=ATTR_ONLY arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument expression types=PHP_EXPRESSION validType="string" required=true repeatable=true
+tag templatePrint type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument class-name types=PHP_CLASS_NAME validType="" required=false repeatable=false
+tag templateType type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument class-name types=PHP_CLASS_NAME validType="" required=true repeatable=false
+tag trace type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+tag translate type=PAIR arguments="" filters=false multiLine=true deprecated=false deprecatedMessage=""
+  argument arguments types=PHP_EXPRESSION validType="" required=false repeatable=true
+tag try type=PAIR arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+tag var type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument variable types=VARIABLE_DEFINITION_EXPRESSION validType="" required=true repeatable=true
+tag varPrint type=UNPAIRED arguments="all" filters=false multiLine=false deprecated=false deprecatedMessage=""
+tag varType type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument file types=PHP_TYPE validType="" required=true repeatable=false
+  argument variable types=VARIABLE_DEFINITION validType="" required=true repeatable=false
+tag while type=PAIR arguments="" filters=false multiLine=true deprecated=false deprecatedMessage=""
+  argument condition types=PHP_CONDITION validType="bool" required=true repeatable=false
+filter batch help=":($length [, $item])" description="splits an array into groups of the given length" insert=":"
+filter breaklines help="" description="inserts HTML line breaks before all newlines" insert=""
+filter bytes help=":($precision = 2)" description="formats size in bytes" insert=""
+filter capitalize help="" description="lower case, the first letter of each word upper case" insert=""
+filter ceil help=":(int $precision = 0)" description="rounds a number up to a given precision" insert=""
+filter checkurl help="" description="sanitizes string for use inside href attribute" insert=""
+filter clamp help=":(int|float $min, int|float $max)" description="returns value clamped to the inclusive range of min and max" insert=":"
+filter column help=":($columnKey, $indexKey = null)" description="returns the values from a single column of the input array" insert=":"
+filter commas help=":($lastGlue = null)" description="joins array elements with a comma and space" insert=""
+filter dataStream help=":($mimetype = 'detect')" description="Data URI protocol conversion" insert=""
+filter date help=":($format)" description="formats date" insert=":"
+filter escapeurl help="" description="escapes parameter in URL" insert=""
+filter explode help=":(string $separator = '')" description="splits a string by the given delimiter" insert=""
+filter filter help=":(callable $predicate)" description="filters elements according to a predicate, preserving keys" insert=":"
+filter first help="" description="returns first element of array or character of string" insert=""
+filter firstLower help="" description="makes the first letter lower case" insert=""
+filter firstUpper help="" description="makes the first letter upper case" insert=""
+filter floor help=":(int $precision = 0)" description="rounds a number down to a given precision" insert=""
+filter group help=":($by)" description="groups data according to various criteria" insert=":"
+filter implode help=":($glue = '')" description="joins an array to a string" insert=""
+filter indent help=":($level = 1, $char = '	')" description="indents the text from left with number of tabs" insert=""
+filter join help=":(string $glue = '')" description="joins an array to a string" insert=""
+filter last help="" description="returns last element of array or character of string" insert=""
+filter length help="" description="returns length of a string or array" insert=""
+filter limit help=":(int $length)" description="limits the length of an array, string or iterator" insert=":"
+filter localDate help=":($format = null, $date = null, $time = null)" description="formats date and time according to the locale" insert=""
+filter lower help="" description="makes a string lower case" insert=""
+filter nocheck help="" description="prevents automatic URL sanitization" insert=""
+filter noescape help="" description="prints a variable without escaping" insert=""
+filter number help=":($decimals = 0, $decPoint = '.', $thousandsSep = ',')" description="format number" insert=""
+filter padLeft help=":($length, $pad = ' ')" description="completes the string to given length from left" insert=":"
+filter padRight help=":($length, $pad = ' ')" description="completes the string to given length from right" insert=":"
+filter query help="" description="generates a query string in the URL" insert=""
+filter random help="" description="returns random element of array or character of string" insert=""
+filter repeat help=":($count)" description="repeats the string" insert=":"
+filter replace help=":($search, $replace = '')" description="replaces all occurrences of the search string with the replacement" insert=":"
+filter replaceRE help=":($pattern, $replace = '')" description="replaces all occurrences according to regular expression" insert=":"
+filter reverse help="" description="reverse an UTF-8 string or array" insert=""
+filter round help=":(int $precision = 0)" description="rounds a number to a given precision" insert=""
+filter slice help=":(int $start, int $length = null, bool $preserveKeys = false)" description="extracts a slice of an array or a string" insert=":"
+filter sort help="" description="simply sorts array" insert=""
+filter spaceless help="" description="removes whitespace" insert=""
+filter split help=":(string $separator = '')" description="splits a string by the given delimiter" insert=""
+filter strip help="" description="removes whitespace" insert=""
+filter stripHtml help="" description="removes HTML tags and converts HTML entities to text" insert=""
+filter stripTags help="" description="removes HTML tags, keeping HTML entities" insert=""
+filter substr help=":($offset [, $length])" description="returns part of the string" insert=":"
+filter toggle help="" description="controls the presence of an attribute based on a boolean value" insert=""
+filter translate help=":(...$args)" description="translates the value using the configured translator" insert=""
+filter trim help=":($charset = mezery)" description="strips whitespace or other characters from the beginning and end of the string" insert=""
+filter truncate help=":($length, $append = '…')" description="shortens the length preserving whole words" insert=":"
+filter upper help="" description="makes a string upper case" insert=""
+filter webalize help="" description="adjusts the UTF-8 string to the shape used in the URL" insert=""
+function clamp returnType="int|float" help="(int|float $value, int|float $min, int|float $max)" description="clamps value to the inclusive range of min and max"
+function divisibleBy returnType="bool" help="(int $value)" description="checks if a variable is divisible by a number"
+function even returnType="bool" help="(int $value)" description="checks if the given number is even"
+function first returnType="mixed" help="(string|array $value)" description="returns first element of array or character of string"
+function group returnType="iterable" help="(iterable $values, string|int|Closure $by)" description="groups data according to various criteria"
+function hasBlock returnType="bool" help="(string $name)" description="checks if a block of the given name exists"
+function hasTemplate returnType="bool" help="(string $name)" description="checks if a template of the given name exists"
+function last returnType="mixed" help="(string|array $value)" description="returns last element of array or character of string"
+function odd returnType="bool" help="(int $value)" description="checks if the given number is odd"
+function slice returnType="string|array" help="(string|array $value, int $start, int $length = null, bool $preserveKeys = false)" description="extracts a slice of an array or a string"
+variable iterator type="\Latte\Runtime\CachingIterator"

@@ -10,8 +10,8 @@ import com.intellij.psi.PsiReferenceBase
 import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.PhpClass
 import dev.noctud.latte.ext.isCapitalized
-import dev.noctud.latte.presenter.NetteConventions
-import dev.noctud.latte.presenter.NetteConventions.Role
+import dev.noctud.latte.presenter.PresenterConventions
+import dev.noctud.latte.presenter.PresenterConventions.Role
 import dev.noctud.latte.presenter.TemplatePresenters
 import dev.noctud.latte.psi.LatteFile
 import dev.noctud.latte.psi.elements.LatteLinkElement
@@ -30,6 +30,8 @@ class LatteLinkReference(
     private val currentPresenter: String?,
     private val previousPresenters: List<String>,
     private val presentersBefore: List<String>,
+    /** The whole destination, when the element is not a part of a [LatteLinkElement], such as a string. */
+    private val linkText: String? = null,
 ) : PsiReferenceBase<PsiElement>(element, rangeInElement, soft) {
 
     override fun resolve(): PsiElement? {
@@ -51,7 +53,7 @@ class LatteLinkReference(
         var presenter = linkedPresenter(presenters)
 
         val parent = element.parent
-        val linkText = (parent as? LatteLinkElement)?.link ?: parent?.text ?: ""
+        val linkText = this.linkText ?: (parent as? LatteLinkElement)?.link ?: parent?.text ?: ""
         val cleanLink = linkText.replace(CompletionUtil.DUMMY_IDENTIFIER_TRIMMED, "")
 
         val variants = mutableListOf<LookupElement>()
@@ -60,13 +62,16 @@ class LatteLinkReference(
         }
 
         if ((presenter == null || !presenter.isAbstract) && (text.isEmpty() || !text.isCapitalized()) && cleanLink != ":") {
+            // The template of a component: the presenter its directory suggests is not its own.
+            val component = presenters.templateComponent()
+            val linksAPresenter = presenter != null
             val templatePresenter = presenters.templatePresenter(previousPresenters)
             if (presenter == null) {
                 presenter = templatePresenter
             }
 
             if (presenter != null) {
-                val isCurrent = templatePresenter != null && presenter.isEquivalentTo(templatePresenter)
+                val isCurrent = component == null && templatePresenter != null && presenter.isEquivalentTo(templatePresenter)
                 if (isCurrent) {
                     variants += LookupElementBuilder.create("this").withTailText(" in " + presenter.name).withIcon(AllIcons.Actions.Execute)
                 }
@@ -75,6 +80,10 @@ class LatteLinkReference(
                 if (isCurrent) {
                     variants += presenters.signalsForCompletion(presenter)
                 }
+            }
+
+            if (component != null && !linksAPresenter) {
+                variants += presenters.signalsForCompletion(component)
             }
         }
 
@@ -92,12 +101,12 @@ class LatteLinkReference(
      */
     fun isRefTo(element: PsiElement): Boolean {
         if (element is PhpClass && currentPresenter != null) {
-            val name = NetteConventions.linkName(element)
+            val name = PresenterConventions.linkName(element)
             if (name != currentPresenter && name !in previousPresenters) {
                 return false
             }
         } else if (element is Method) {
-            val name = NetteConventions.memberName(element, Role.ACTION) ?: NetteConventions.memberName(element, Role.SIGNAL) ?: element.name
+            val name = PresenterConventions.memberName(element, Role.ACTION) ?: PresenterConventions.memberName(element, Role.SIGNAL) ?: element.name
             if (!text.startsWith(name) && !text.contains(":$name") && !text.contains("-$name") && text != "this") {
                 return false
             }

@@ -28,7 +28,7 @@ public class LatteParserDefinition implements ParserDefinition {
 
     @Override
     public PsiParser createParser(Project project) {
-        return new LatteParser();
+        return new LatteProjectParser();
     }
 
     @Override

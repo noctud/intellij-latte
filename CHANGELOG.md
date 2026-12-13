@@ -1,6 +1,16 @@
 # Changelog
 
-## [Unreleased]
+## [1.10.0] - 2026-12-13
+
+### Added
+
+- `latte-intellij.xml` files from packages and the project are read again, version 1 files included
+- Link completion and navigation in `isLinkCurrent()` and in quoted destinations, such as `{link 'Product:edit'}`
+- `latte-xml-export.php` can write a `latte-intellij.xml`
+
+### Changed
+
+- Nette's tags, functions and variables are only on when their package is installed
 
 ### Fixed
 

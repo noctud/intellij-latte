@@ -32,7 +32,9 @@ time.
 
 Explain the problem, how the change fixes it and what you tested. For bug fixes,
 include a regression test that fails without the fix where practical. Run
-`./gradlew test` for plugin changes and mention any checks you couldn't run.
+`./gradlew test` for plugin changes,
+`php src/test/php/latte-xml-export-test.php path/to/vendor/autoload.php` for
+exporter changes, and mention any checks you couldn't run.
 See the [README](README.md#building) for building and running the sandbox IDE.
 
 Using AI tools is fine, but please review the result yourself and be prepared to
