@@ -120,7 +120,7 @@ final class LatteXmlExporter
         // The IDE resolves types outside the callback's class scope, including nullable/union types.
         return preg_replace_callback(
             '~(?<![a-zA-Z0-9_\\\\])(self|parent|static)(?![a-zA-Z0-9_\\\\])~',
-            static fn($match) => isset($context[$match[1]]) ? '\\' . $context[$match[1]] : 'mixed',
+            static fn($match) => isset($context[$match[1]]) ? $context[$match[1]] : 'mixed',
             (string) $reflection->getReturnType() ?: 'mixed'
         );
     }
