@@ -332,6 +332,25 @@ if (class_exists('Nette\\Bridges\\CacheLatte\\CacheExtension') && class_exists('
     check(setting($cacheOverrideDocument, 'customMacroSettings', 'LatteTagSettings', 'MacroName', 'cache')->getAttribute('MacroType') === 'UNPAIRED', 'A custom cache tag must override Nette CacheExtension and be exported.');
 }
 
+if (class_exists('Contributte\\Translation\\Latte\\TranslatorExtension')) {
+    $contributteEngine = new Engine();
+    // The extension wants a configured translator, which is only called when a template is rendered.
+    $contributteExtension = (new ReflectionClass('Contributte\\Translation\\Latte\\TranslatorExtension'))->newInstanceWithoutConstructor();
+    (new ReflectionProperty($contributteExtension, 'translator'))->setValue($contributteExtension, new class implements \Nette\Localization\Translator
+    {
+        public function translate($message, ...$parameters): string
+        {
+            return (string) $message;
+        }
+    });
+    $contributteEngine->addExtension($contributteExtension);
+    $contributteDocument = document(LatteXmlExporter::generate($contributteEngine));
+    check(countSettings($contributteDocument, 'customMacroSettings', 'LatteTagSettings', 'MacroName', '_') === 0, 'Contributte TranslatorExtension must not replace the built-in _ tag.');
+    check(countSettings($contributteDocument, 'customMacroSettings', 'LatteTagSettings', 'MacroName', 'translate') === 0, 'Contributte TranslatorExtension must not replace the built-in translate tag.');
+    check(countSettings($contributteDocument, 'customModifierSettings', 'LatteFilterSettings', 'ModifierName', 'translate') === 0, 'Contributte TranslatorExtension must not replace the built-in translate filter.');
+    check(setting($contributteDocument, 'customMacroSettings', 'LatteTagSettings', 'MacroName', 'translator')->getAttribute('MacroType') === 'PAIR', 'Contributte TranslatorExtension must export its translator tag, which the plugin does not know.');
+}
+
 $existingXml = <<<'XML'
 <project version="4">
   <component name="OtherComponent"><option name="keep" value="yes" /></component>

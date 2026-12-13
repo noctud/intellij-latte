@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- `latte-xml-export.php` exported the `{_}` tag of contributte/translation, so `{_key}` was taken for a pair tag
+
 ## [1.9.1] - 2026-11-18
 
 ### Fixed

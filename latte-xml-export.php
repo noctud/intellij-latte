@@ -8,24 +8,26 @@
  */
 final class LatteXmlExporter
 {
-    // These extensions already have richer definitions in the IDE plugin.
+    // These extensions already have richer definitions in the IDE plugin, except for the listed tags.
+    // A custom definition must not replace a built-in one: a custom {_} would lose the pairing rule of AUTO_EMPTY.
     private const BUILTIN_EXTENSIONS = [
-        'Latte\\Essential\\CoreExtension',
-        'Latte\\Essential\\RawPhpExtension',
-        'Latte\\Essential\\TranslatorExtension',
-        'Latte\\Sandbox\\SandboxExtension',
-        'Nette\\Bridges\\ApplicationLatte\\UIExtension',
-        'Nette\\Bridges\\CacheLatte\\CacheExtension',
-        'Nette\\Bridges\\FormsLatte\\FormsExtension',
+        'Latte\\Essential\\CoreExtension' => [],
+        'Latte\\Essential\\RawPhpExtension' => [],
+        'Latte\\Essential\\TranslatorExtension' => [],
+        'Latte\\Sandbox\\SandboxExtension' => [],
+        'Nette\\Bridges\\ApplicationLatte\\UIExtension' => [],
+        'Nette\\Bridges\\CacheLatte\\CacheExtension' => [],
+        'Nette\\Bridges\\FormsLatte\\FormsExtension' => [],
+        'Contributte\\Translation\\Latte\\TranslatorExtension' => ['translator'],
     ];
 
     public static function generate(\Latte\Engine $engine, ?string $existingXml = null): string
     {
         $tags = $builtinFilters = $builtinFunctions = [];
         foreach ($engine->getExtensions() as $extension) {
-            $builtin = in_array(get_class($extension), self::BUILTIN_EXTENSIONS, true);
+            $builtin = isset(self::BUILTIN_EXTENSIONS[get_class($extension)]);
             foreach ($extension->getTags() as $name => $parser) {
-                $tags[$name] = [$parser, $builtin];
+                $tags[$name] = [$parser, $builtin && !in_array($name, self::BUILTIN_EXTENSIONS[get_class($extension)], true)];
             }
             if ($builtin) {
                 $builtinFilters = array_replace($builtinFilters, $extension->getFilters());
