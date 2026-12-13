@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<latte version="2">
+    <tags>
+        <tag name="asset" type="UNPAIRED_ATTR">
+            <arguments>
+                <argument name="name" types="PHP_IDENTIFIER,VARIABLE,PHP_EXPRESSION" validType="string" required="true"/>
+            </arguments>
+        </tag>
+    </tags>
+</latte>

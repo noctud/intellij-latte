@@ -1,0 +1,2 @@
+tag asset type=UNPAIRED_ATTR arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument name types=PHP_IDENTIFIER,VARIABLE,PHP_EXPRESSION validType="string" required=true repeatable=false

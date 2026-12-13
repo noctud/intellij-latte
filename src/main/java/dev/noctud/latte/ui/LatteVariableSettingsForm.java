@@ -130,6 +130,7 @@ public class LatteVariableSettingsForm implements Configurable {
     public void apply() throws ConfigurationException {
         getSettings().variableSettings = new ArrayList<>(this.tableView.getListTableModel().getItems());
         getSettings().enableDefaultVariables = enableCustomSignatureTypesCheckBox.isSelected();
+        LatteSettings.changed(project);
 
         this.changed = false;
     }

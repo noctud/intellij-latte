@@ -9,6 +9,7 @@
 	<!-- http://confluence.jetbrains.com/display/IDEADEV/Plugin+Compatibility+with+IntelliJ+Platform+Products -->
 	<depends>com.intellij.modules.lang</depends>
 	<depends>com.jetbrains.php</depends>
+	<depends>com.intellij.modules.xml</depends>
 
 	<extensions defaultExtensionNs="com.intellij">
 
@@ -16,6 +17,10 @@
                   language="Latte" extensions="latte" />
 
 		<projectService serviceImplementation="dev.noctud.latte.settings.LatteSettings"/>
+		<postStartupActivity implementation="dev.noctud.latte.config.LatteXmlDiscoveryActivity"/>
+		<xml.fileNSInfoProvider implementation="dev.noctud.latte.config.LatteXmlNamespaceProvider"/>
+		<standardResource url="urn:latte-intellij" path="schemas/latte-intellij.xsd"/>
+		<psi.referenceContributor language="XML" implementation="dev.noctud.latte.config.LatteXmlReferenceContributor"/>
 
 		<lang.commenter language="Latte" implementationClass="dev.noctud.latte.commenter.LatteCommenter"/>
 		<lang.parserDefinition language="Latte" implementationClass="dev.noctud.latte.parser.LatteParserDefinition"/>

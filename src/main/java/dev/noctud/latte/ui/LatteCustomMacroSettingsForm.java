@@ -134,6 +134,7 @@ public class LatteCustomMacroSettingsForm implements Configurable {
     public void apply() throws ConfigurationException {
         getSettings().tagSettings = new ArrayList<>(this.tableView.getListTableModel().getItems());
         getSettings().enableCustomMacros = enableCustomMacrosCheckBox.isSelected();
+        LatteSettings.changed(project);
 
         this.changed = false;
     }

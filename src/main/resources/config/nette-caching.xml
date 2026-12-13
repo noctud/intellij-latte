@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<latte version="2">
+    <tags>
+        <tag name="cache" type="PAIR" arguments="if =&gt; expr, key, …">
+            <arguments>
+                <argument name="name[:part]" types="KEY_VALUE" validType="string" required="true"/>
+                <argument name="arguments" types="PHP_EXPRESSION" repeatable="true"/>
+            </arguments>
+        </tag>
+    </tags>
+</latte>

@@ -132,6 +132,7 @@ public class LatteCustomModifierSettingsForm implements Configurable {
     public void apply() throws ConfigurationException {
         getSettings().filterSettings = new ArrayList<>(this.tableView.getListTableModel().getItems());
         getSettings().enableCustomModifiers = enableCustomModifiersCheckBox.isSelected();
+        LatteSettings.changed(project);
 
         this.changed = false;
     }

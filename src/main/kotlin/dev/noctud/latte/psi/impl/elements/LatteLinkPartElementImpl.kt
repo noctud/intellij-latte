@@ -1,17 +1,15 @@
 package dev.noctud.latte.psi.impl.elements
 
-import com.intellij.codeInsight.completion.CompletionUtil
 import com.intellij.lang.ASTNode
 import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiReference
 import com.intellij.psi.util.CachedValueProvider
 import com.intellij.psi.util.CachedValuesManager
-import dev.noctud.latte.ext.isCapitalized
 import dev.noctud.latte.psi.elements.LatteLinkElement
 import dev.noctud.latte.psi.elements.LatteLinkPartElement
 import dev.noctud.latte.psi.impl.LattePsiElementImpl
-import dev.noctud.latte.reference.references.LatteLinkReference
+import dev.noctud.latte.reference.references.LinkDestinations
 
 abstract class LatteLinkPartElementImpl(node: ASTNode) : LattePsiElementImpl(node), LatteLinkPartElement {
 
@@ -52,23 +50,6 @@ abstract class LatteLinkPartElementImpl(node: ASTNode) : LattePsiElementImpl(nod
             return PsiReference.EMPTY_ARRAY
         }
 
-        // Every capitalised name in the link is a presenter, wherever this part is.
-        val link = parentLink.link
-        val presenters = presenters(link)
-        val currentPresenter = presenters.lastOrNull()
-        val previousPresenters = presenters.dropLast(1)
-        val presentersBefore = presenters(link.substring(0, startOffsetInParent))
-
-        val text = name.replace(CompletionUtil.DUMMY_IDENTIFIER_TRIMMED, "")
-        return arrayOf(LatteLinkReference(this, TextRange(0, textLength), true, text, currentPresenter, previousPresenters, presentersBefore))
-    }
-
-    private fun presenters(link: String): List<String> {
-        return link
-            .replace(CompletionUtil.DUMMY_IDENTIFIER_TRIMMED, "")
-            .replace("/", "")
-            .trim()
-            .split(":")
-            .filter { it.isNotEmpty() && it.isCapitalized() }
+        return arrayOf(LinkDestinations.reference(this, TextRange(0, textLength), name, parentLink.link, startOffsetInParent))
     }
 }

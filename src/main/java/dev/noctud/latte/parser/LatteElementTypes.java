@@ -19,6 +19,16 @@ public class LatteElementTypes {
             return "latte." + super.getExternalId();
         }
 
+        /**
+         * Raised whenever the same text may parse differently: the templates indexed before are
+         * then indexed again rather than read with stubs that no longer match. 1: tags from
+         * latte-intellij.xml files can take links and components.
+         */
+        @Override
+        public int getStubVersion() {
+            return 1;
+        }
+
         @Override
         public FlyweightCapableTreeStructure<LighterASTNode> parseContentsLight(ASTNode chameleon) {
             PsiElement psi = chameleon.getPsi();
@@ -30,8 +40,7 @@ public class LatteElementTypes {
             ParserDefinition parserDefinition = LanguageParserDefinitions.INSTANCE.forLanguage(getLanguage());
             assert parserDefinition != null : this;
 
-            LatteParser parser = new LatteParser();
-            parser.parseLight(this, builder);
+            new LatteProjectParser().parseLight(this, builder);
             return builder.getLightTree();
         }
     };

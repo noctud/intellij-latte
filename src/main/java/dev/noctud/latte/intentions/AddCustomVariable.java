@@ -41,6 +41,7 @@ abstract public class AddCustomVariable extends BaseIntentionAction {
     @Override
     public void invoke(@NotNull Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
         LatteSettings.getInstance(project).variableSettings.add(defaultVariable);
+        LatteSettings.changed(project);
         DaemonCodeAnalyzer.getInstance(project).restart(); // force re-analyzing
     }
 }

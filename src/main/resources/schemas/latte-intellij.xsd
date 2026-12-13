@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    The format of latte-intellij.xml: what a package or a project tells the Latte plugin about its
+    tags, filters, functions, variables and presenters. Files do not declare the namespace; the
+    plugin gives every file of that name this one, for completion and validation in the editor.
+    Reading is lenient: what the plugin does not know is ignored, and an invalid entry is skipped.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="urn:latte-intellij"
+           xmlns="urn:latte-intellij"
+           elementFormDefault="qualified">
+
+    <xs:element name="latte">
+        <xs:complexType>
+            <xs:choice minOccurs="0" maxOccurs="unbounded">
+                <xs:element name="tags" type="tags"/>
+                <xs:element name="filters" type="filters"/>
+                <xs:element name="functions" type="functions"/>
+                <xs:element name="variables" type="variables"/>
+                <xs:element name="presenter" type="classRules">
+                    <xs:annotation><xs:documentation>How presenters extending the base class name their actions, signals and components, and where their templates are.</xs:documentation></xs:annotation>
+                </xs:element>
+                <xs:element name="component" type="classRules">
+                    <xs:annotation><xs:documentation>How components extending the base class name their signals and components, and where their templates are.</xs:documentation></xs:annotation>
+                </xs:element>
+            </xs:choice>
+            <xs:attribute name="version" type="version"/>
+            <xs:attribute name="vendor" type="xs:string">
+                <xs:annotation><xs:documentation>Ignored: the vendor is the package the file is in.</xs:documentation></xs:annotation>
+            </xs:attribute>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:simpleType name="version">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="1"/>
+            <xs:enumeration value="2"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:complexType name="tags">
+        <xs:sequence>
+            <xs:element name="tag" type="tag" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="tag">
+        <xs:sequence>
+            <xs:element name="arguments" type="arguments" minOccurs="0"/>
+        </xs:sequence>
+        <xs:attribute name="name" type="xs:string" use="required"/>
+        <xs:attribute name="type" type="tagType" use="required"/>
+        <xs:attribute name="arguments" type="xs:string">
+            <xs:annotation><xs:documentation>The arguments as shown in completion; generated from the argument elements when left out.</xs:documentation></xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="allowedFilters" type="xs:boolean"/>
+        <xs:attribute name="allowedModifiers" type="xs:boolean">
+            <xs:annotation><xs:documentation>Old name of allowedFilters.</xs:documentation></xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="multiLine" type="xs:boolean"/>
+        <xs:attribute name="deprecatedMessage" type="xs:string"/>
+    </xs:complexType>
+
+    <xs:simpleType name="tagType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="PAIR"><xs:annotation><xs:documentation>A pair tag, {tag}…{/tag}, also as n:tag, n:inner-tag and n:tag-tag.</xs:documentation></xs:annotation></xs:enumeration>
+            <xs:enumeration value="UNPAIRED"><xs:annotation><xs:documentation>An unpaired tag only, {tag}.</xs:documentation></xs:annotation></xs:enumeration>
+            <xs:enumeration value="UNPAIRED_ATTR"><xs:annotation><xs:documentation>An unpaired tag, {tag}, or an attribute, n:tag.</xs:documentation></xs:annotation></xs:enumeration>
+            <xs:enumeration value="ATTR_ONLY"><xs:annotation><xs:documentation>An attribute only, n:tag.</xs:documentation></xs:annotation></xs:enumeration>
+            <xs:enumeration value="AUTO_EMPTY"><xs:annotation><xs:documentation>A pair or an unpaired tag, as {block}.</xs:documentation></xs:annotation></xs:enumeration>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:complexType name="arguments">
+        <xs:annotation><xs:documentation>Every argument, in order: a function's arguments are matched by position. In a tag, only the first argument can be LINK or COMPONENT.</xs:documentation></xs:annotation>
+        <xs:sequence>
+            <xs:element name="argument" type="argument" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="argument">
+        <xs:attribute name="name" type="xs:string" use="required"/>
+        <xs:attribute name="types" type="argumentTypes" use="required">
+            <xs:annotation><xs:documentation>Comma separated. LINK makes the argument a link destination, with completion and navigation; COMPONENT the name of a component, as in {control}.</xs:documentation></xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="validType" type="xs:string"/>
+        <xs:attribute name="required" type="xs:boolean"/>
+        <xs:attribute name="repeatable" type="xs:boolean"/>
+    </xs:complexType>
+
+    <xs:simpleType name="argumentTypes">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="\s*(PHP_IDENTIFIER|PHP_EXPRESSION|PHP_CONDITION|PHP_CLASS_NAME|VARIABLE|VARIABLE_DEFINITION|VARIABLE_DEFINITION_EXPRESSION|VARIABLE_DEFINITION_ITEM|BLOCK|BLOCK_USAGE|NONE|PHP_TYPE|CONTENT_TYPE|LINK|LINK_DESTINATION|LINK_PARAMETERS|CONTROL|COMPONENT|KEY_VALUE)(\s*,\s*(PHP_IDENTIFIER|PHP_EXPRESSION|PHP_CONDITION|PHP_CLASS_NAME|VARIABLE|VARIABLE_DEFINITION|VARIABLE_DEFINITION_EXPRESSION|VARIABLE_DEFINITION_ITEM|BLOCK|BLOCK_USAGE|NONE|PHP_TYPE|CONTENT_TYPE|LINK|LINK_DESTINATION|LINK_PARAMETERS|CONTROL|COMPONENT|KEY_VALUE))*\s*"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:complexType name="filters">
+        <xs:sequence>
+            <xs:element name="filter" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                    <xs:attribute name="name" type="xs:string" use="required"/>
+                    <xs:attribute name="arguments" type="xs:string"/>
+                    <xs:attribute name="description" type="xs:string"/>
+                    <xs:attribute name="insertColons" type="xs:string"/>
+                </xs:complexType>
+            </xs:element>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="functions">
+        <xs:sequence>
+            <xs:element name="function" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="arguments" type="arguments" minOccurs="0"/>
+                    </xs:sequence>
+                    <xs:attribute name="name" type="xs:string" use="required"/>
+                    <xs:attribute name="returnType" type="xs:string"/>
+                    <xs:attribute name="arguments" type="xs:string">
+                        <xs:annotation><xs:documentation>The signature as shown in completion, (string $destination, mixed ...$args).</xs:documentation></xs:annotation>
+                    </xs:attribute>
+                    <xs:attribute name="description" type="xs:string"/>
+                </xs:complexType>
+            </xs:element>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="variables">
+        <xs:sequence>
+            <xs:element name="variable" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                    <xs:attribute name="name" type="xs:string" use="required"/>
+                    <xs:attribute name="type" type="xs:string"/>
+                </xs:complexType>
+            </xs:element>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="classRules">
+        <xs:choice minOccurs="0" maxOccurs="unbounded">
+            <xs:element name="actions" type="roleRule"/>
+            <xs:element name="signals" type="roleRule"/>
+            <xs:element name="components" type="roleRule"/>
+            <xs:element name="renderModes" type="roleRule"/>
+            <xs:element name="templates">
+                <xs:complexType>
+                    <xs:attribute name="path" type="xs:string" use="required">
+                        <xs:annotation><xs:documentation>Relative to the directory of the class, with {presenter}, {action} and {class} in it: templates/{action}.latte, {class}.latte. {presenter} is the name a link uses, the class name without Presenter; {class} is the class name itself.</xs:documentation></xs:annotation>
+                    </xs:attribute>
+                </xs:complexType>
+            </xs:element>
+        </xs:choice>
+        <xs:attribute name="base" type="xs:string" use="required">
+            <xs:annotation><xs:documentation>The fully qualified base class. Of the rules of a class and of the classes it extends, the nearest that says something about a role decides it.</xs:documentation></xs:annotation>
+        </xs:attribute>
+    </xs:complexType>
+
+    <xs:complexType name="roleRule">
+        <xs:annotation><xs:documentation>Give an attribute, prefixes or both: a method plays the role when it has either. An element given twice adds to the first.</xs:documentation></xs:annotation>
+        <xs:attribute name="attribute" type="xs:string">
+            <xs:annotation><xs:documentation>The fully qualified attribute class marking the methods; the name is the method name.</xs:documentation></xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="prefix" type="xs:string">
+            <xs:annotation><xs:documentation>Comma separated method name prefixes; the name is the rest of the method name, the first that names a method winning.</xs:documentation></xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="exclude" type="xs:string">
+            <xs:annotation><xs:documentation>Comma separated method names that never play the role.</xs:documentation></xs:annotation>
+        </xs:attribute>
+    </xs:complexType>
+</xs:schema>

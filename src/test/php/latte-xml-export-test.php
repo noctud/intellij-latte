@@ -214,6 +214,11 @@ function xpathLiteral(string $value): string
     return "concat('" . implode("', \"'\", '", $parts) . "')";
 }
 
+function latteEntry(DOMDocument $document, string $section, string $tag, string $name): DOMElement
+{
+    return one($document, '/latte/' . $section . '/' . $tag . '[@name=' . xpathLiteral($name) . ']');
+}
+
 function countSettings(DOMDocument $document, string $listName, string $className, string $nameAttribute, string $name): int
 {
     return nodes(
@@ -306,6 +311,18 @@ check(setting($document, 'customFunctionSettings', 'LatteFunctionSettings', 'Fun
 check(setting($document, 'customFunctionSettings', 'LatteFunctionSettings', 'FunctionName', 'contextParent')->getAttribute('FunctionReturnType') === 'ContextualFunctionParent', 'parent return types must resolve to their fully qualified parent class name.');
 check(setting($document, 'customFunctionSettings', 'LatteFunctionSettings', 'FunctionName', 'contextStatic')->getAttribute('FunctionReturnType') === 'ContextualFunctionChild', 'Inherited static return types must resolve to the called subclass.');
 check(setting($document, 'customFunctionSettings', 'LatteFunctionSettings', 'FunctionName', 'contextSelfOrString')->getAttribute('FunctionReturnType') === 'ContextualFunctionFixture|string', 'Union self return types must resolve to their fully qualified class name.');
+
+$latteDocument = document(LatteXmlExporter::generateLatteXml($engine));
+check($latteDocument->documentElement->tagName === 'latte' && $latteDocument->documentElement->getAttribute('version') === '2', 'The latte-intellij.xml export must be a version 2 latte document.');
+check(latteEntry($latteDocument, 'tags', 'tag', 'paired')->getAttribute('type') === 'PAIR', 'The latte-intellij.xml export must infer pair tags.');
+check(latteEntry($latteDocument, 'tags', 'tag', 'unpairedAttribute')->getAttribute('type') === 'UNPAIRED_ATTR', 'The latte-intellij.xml export must infer UNPAIRED_ATTR tags.');
+check(latteEntry($latteDocument, 'tags', 'tag', 'escaped<&"\'')->getAttribute('type') === 'UNPAIRED', 'The latte-intellij.xml export must escape tag names.');
+$latteContextFilter = latteEntry($latteDocument, 'filters', 'filter', 'contextFilter');
+check($latteContextFilter->getAttribute('arguments') === 'string $required, [string $optional]' && $latteContextFilter->getAttribute('insertColons') === ':', 'The latte-intellij.xml export must carry filter arguments and insertion colons.');
+check(!latteEntry($latteDocument, 'filters', 'filter', 'directFilter')->hasAttribute('insertColons'), 'The latte-intellij.xml export must leave out empty attributes.');
+$latteTemplateFunction = latteEntry($latteDocument, 'functions', 'function', 'templateFunction');
+check($latteTemplateFunction->getAttribute('returnType') === 'int' && $latteTemplateFunction->getAttribute('arguments') === '(string $argument)', 'The latte-intellij.xml export must carry function return types and arguments.');
+check(nodes(document(LatteXmlExporter::generateLatteXml(new Engine())), '/latte/*')->length === 0, 'An unmodified engine must export an empty latte-intellij.xml.');
 
 $emptyEngineDocument = document(LatteXmlExporter::generate(new Engine()));
 check(nodes($emptyEngineDocument, '/project/component[@name="LattePluginSettings"]/customMacroSettings/list/LatteTagSettings')->length === 0, 'An unmodified engine must omit every built-in tag.');
@@ -406,6 +423,12 @@ check(
     document(LatteXmlExporter::generate($fixtureEngine))->C14N() === document((string) file_get_contents($integrationFixture))->C14N(),
     'Exporter output must match the IntelliJ deserialization fixture.'
 );
+$latteFixture = dirname(__DIR__, 3) . '/src/test/resources/data/settings/exported-latte-intellij.xml';
+check(is_file($latteFixture), 'Missing Java latte-intellij.xml integration fixture: ' . $latteFixture);
+check(
+    document(LatteXmlExporter::generateLatteXml($fixtureEngine))->C14N() === document((string) file_get_contents($latteFixture))->C14N(),
+    'The latte-intellij.xml export must match the fixture the plugin reads.'
+);
 
 $bootstrap = tempnam(sys_get_temp_dir(), 'latte-export-bootstrap-');
 $output = tempnam(sys_get_temp_dir(), 'latte-export-output-');
@@ -433,6 +456,29 @@ $invalidOutput = (string) file_get_contents($output);
 exec($outputCommand, $invalidFileOutput, $invalidFileStatus);
 check($invalidFileStatus !== 0, 'Exporter CLI must reject invalid existing XML.');
 check((string) file_get_contents($output) === $invalidOutput, 'Exporter CLI must preserve an invalid existing output file after failure.');
+
+$latteOutputDirectory = sys_get_temp_dir() . '/latte-export-' . bin2hex(random_bytes(4));
+check(mkdir($latteOutputDirectory), 'Unable to create a temporary directory for the latte-intellij.xml CLI test.');
+$latteOutput = $latteOutputDirectory . '/latte-intellij.xml';
+$handWritten = '<latte version="2"><presenter base="\\App\\UI\\BasePresenter"><actions attribute="\\App\\Page"/></presenter></latte>';
+file_put_contents($latteOutput, $handWritten);
+exec($command . ' --output ' . escapeshellarg($latteOutput) . ' 2>/dev/null', $handWrittenOutput, $handWrittenStatus);
+check($handWrittenStatus !== 0, 'Exporter CLI must refuse to replace a latte-intellij.xml it did not write.');
+check((string) file_get_contents($latteOutput) === $handWritten, 'Exporter CLI must keep a latte-intellij.xml written by hand.');
+
+file_put_contents($latteOutput, "\n");
+exec($command . ' --output ' . escapeshellarg($latteOutput), $emptyFileOutput, $emptyFileStatus);
+check($emptyFileStatus === 0, 'Exporter CLI must write over an empty latte-intellij.xml.');
+latteEntry(document((string) file_get_contents($latteOutput)), 'filters', 'filter', 'cliFilter');
+
+file_put_contents($latteOutput, '<!-- ' . LatteXmlExporter::GENERATED_MARK . ' --><latte version="2"><tags><tag name="stale" type="PAIR"/></tags></latte>');
+exec($command . ' --output ' . escapeshellarg($latteOutput), $latteFileOutput, $latteFileStatus);
+check($latteFileStatus === 0, 'Exporter CLI failed when writing latte-intellij.xml.');
+$latteFileDocument = document((string) file_get_contents($latteOutput));
+latteEntry($latteFileDocument, 'filters', 'filter', 'cliFilter');
+check(nodes($latteFileDocument, '//tag[@name="stale"]')->length === 0, 'Exporter CLI must write latte-intellij.xml whole, not merge into it.');
+unlink($latteOutput);
+rmdir($latteOutputDirectory);
 
 $helpCommand = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($script) . ' --help';
 exec($helpCommand, $helpOutput, $helpStatus);

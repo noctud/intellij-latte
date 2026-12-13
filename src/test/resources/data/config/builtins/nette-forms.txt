@@ -1,0 +1,14 @@
+tag form type=PAIR arguments="" filters=false multiLine=true deprecated=false deprecatedMessage=""
+  argument name types=COMPONENT,PHP_IDENTIFIER,VARIABLE,PHP_EXPRESSION validType="string" required=true repeatable=false
+tag formContainer type=PAIR arguments="" filters=false multiLine=true deprecated=false deprecatedMessage=""
+  argument name types=PHP_IDENTIFIER,VARIABLE,PHP_EXPRESSION validType="string" required=true repeatable=false
+tag formPrint type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument name types=PHP_IDENTIFIER,VARIABLE,PHP_EXPRESSION validType="string" required=true repeatable=false
+tag input type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument name types=PHP_IDENTIFIER,VARIABLE,CONTROL,PHP_EXPRESSION validType="string" required=true repeatable=false
+tag inputError type=UNPAIRED arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument name types=PHP_IDENTIFIER,VARIABLE,CONTROL,PHP_EXPRESSION validType="string" required=true repeatable=false
+tag label type=AUTO_EMPTY arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument name types=PHP_IDENTIFIER,VARIABLE,CONTROL,PHP_EXPRESSION validType="string" required=true repeatable=false
+tag name type=ATTR_ONLY arguments="" filters=false multiLine=false deprecated=false deprecatedMessage=""
+  argument name types=PHP_IDENTIFIER,VARIABLE,CONTROL,PHP_EXPRESSION validType="string" required=true repeatable=false
